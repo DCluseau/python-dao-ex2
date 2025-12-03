@@ -6,13 +6,14 @@ from abc import abstractmethod, ABC
 
 class Commis(threading.Thread, ABC):
     @abstractmethod
-    def __init__(self, name):
+    def __init__(self, name, recipient):
         threading.Thread.__init__(self)
         self.name = name
+        self.recipient = recipient
 
 class BatteurOeufs(Commis):
-    def __init__(self, nb_oeufs, name):
-        super().__init__(self, name)
+    def __init__(self, nb_oeufs, name, recipient):
+        super().__init__(self, name, recipient)
         self.nb_oeufs = nb_oeufs
 
     def run(self):
@@ -23,8 +24,8 @@ class BatteurOeufs(Commis):
             time.sleep(0.5)  # temps supposé d'un tour de batteur
 
 class FondeurChocolat(Commis):
-    def __init__(self, quantite, name):
-        super().__init__(self, name)
+    def __init__(self, quantite, name, recipient):
+        super().__init__(self, name, recipient)
         self.quantite = quantite  # en grammes
 
     def run(self):
@@ -57,15 +58,24 @@ class Chocolat(Ingredient):
         super().__init__(self, name, quantity, unit)
 
 class Appareil:
-    def __init__(self, name):
+    def __init__(self, name, ingredients):
         self.name = name
+        self.ingredients = list(ingredients)
+
+class Recipient:
+    def __init__(self, name, appareil):
+        self.name = name
+        self.appareil = appareil
 
 
 if __name__ == "__main__":
     batteur = BatteurOeufs(6, "batteur")
     fondeur = FondeurChocolat(200, "fondeur")
+    fondeur_2 = FondeurChocolat(200, "fondeur n°2")
     batteur.start()
     fondeur.start()
+    fondeur_2.start()
     batteur.join()
     fondeur.join()
+    fondeur_2.join()
     print("\nJe peux à présent incorporer le chocolat aux oeufs")
