@@ -1,11 +1,18 @@
 import threading
 import time
 import math
+from abc import abstractmethod, ABC
 
 
-class BatteurOeufs(threading.Thread):
-    def __init__(self, nb_oeufs):
+class Commis(threading.Thread, ABC):
+    @abstractmethod
+    def __init__(self, name):
         threading.Thread.__init__(self)
+        self.name = name
+
+class BatteurOeufs(Commis):
+    def __init__(self, nb_oeufs, name):
+        super().__init__(self, name)
         self.nb_oeufs = nb_oeufs
 
     def run(self):
@@ -15,10 +22,9 @@ class BatteurOeufs(threading.Thread):
             print(f"\tJe bats les {self.nb_oeufs} oeufs, tour n°{no_tour}")
             time.sleep(0.5)  # temps supposé d'un tour de batteur
 
-
-class FondeurChocolat(threading.Thread):
-    def __init__(self, quantite):
-        threading.Thread.__init__(self)
+class FondeurChocolat(Commis):
+    def __init__(self, quantite, name):
+        super().__init__(self, name)
         self.quantite = quantite  # en grammes
 
     def run(self):
@@ -35,10 +41,29 @@ class FondeurChocolat(threading.Thread):
             print(f"Je mélange {self.quantite} de chocolat à fondre, tour n°{no_tour}")
             time.sleep(1)  # temps supposé d'un tour de spatule
 
+class Ingredient(ABC):
+    @abstractmethod
+    def __init__(self, name, quantity, unit):
+        self.name = name
+        self.quantity = quantity
+        self.unit = unit
+
+class Oeuf(Ingredient):
+    def __init__(self, name, quantity, unit):
+        super().__init__(self, name, quantity, unit)
+
+class Chocolat(Ingredient):
+    def __init__(self, name, quantity, unit):
+        super().__init__(self, name, quantity, unit)
+
+class Appareil:
+    def __init__(self, name):
+        self.name = name
+
 
 if __name__ == "__main__":
-    batteur = BatteurOeufs(6)
-    fondeur = FondeurChocolat(200)
+    batteur = BatteurOeufs(6, "batteur")
+    fondeur = FondeurChocolat(200, "fondeur")
     batteur.start()
     fondeur.start()
     batteur.join()
